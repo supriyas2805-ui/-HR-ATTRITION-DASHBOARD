@@ -1,0 +1,95 @@
+==============================================================================
+ DAX MEASURES  -  HR Attrition & Workforce Analytics Dashboard
+ Table name used below: 'HR_Data'  (rename to match your imported table)
+ HOW TO ADD: In Power BI > Report view > right-click the table in the Data
+ pane > "New measure" > paste one measure > Enter. Repeat for each.
+ Put all measures in a dedicated table is optional; a simple approach is to
+ keep them on the HR_Data table.
+==============================================================================
+
+------------------------------------------------------------------------------
+ CORE KPIs
+------------------------------------------------------------------------------
+
+Total Employees = COUNTROWS ( HR_Data )
+
+Total Leavers = CALCULATE ( COUNTROWS ( HR_Data ), HR_Data[Attrition] = "Yes" )
+
+Total Active = CALCULATE ( COUNTROWS ( HR_Data ), HR_Data[Attrition] = "No" )
+
+Attrition Rate =
+DIVIDE ( [Total Leavers], [Total Employees], 0 )
+-- Format this measure as Percentage (Measure tools > % ).
+
+Retention Rate = 1 - [Attrition Rate]
+
+------------------------------------------------------------------------------
+ WORKFORCE AVERAGES
+------------------------------------------------------------------------------
+
+Avg Age = AVERAGE ( HR_Data[Age] )
+
+Avg Tenure (Years) = AVERAGE ( HR_Data[YearsAtCompany] )
+
+Avg Monthly Income = AVERAGE ( HR_Data[MonthlyIncome] )
+
+Avg Years In Role = AVERAGE ( HR_Data[YearsInCurrentRole] )
+
+------------------------------------------------------------------------------
+ COST OF ATTRITION
+ (The AttritionCost column was pre-computed in the cleaned dataset:
+  AttritionCost = MonthlyIncome*12 * ReplacementMultiplier(JobLevel),
+  charged only for employees who left. These measures total / average it.)
+------------------------------------------------------------------------------
+
+Cost of Attrition = SUM ( HR_Data[AttritionCost] )
+-- Format as Currency.
+
+Avg Cost per Leaver =
+DIVIDE ( [Cost of Attrition], [Total Leavers], 0 )
+
+-- OPTIONAL: compute the cost model purely in DAX instead of relying on the
+-- pre-built column (useful if you only import the raw file):
+
+Cost of Attrition (DAX) =
+SUMX (
+    FILTER ( HR_Data, HR_Data[Attrition] = "Yes" ),
+    HR_Data[MonthlyIncome] * 12 *
+        SWITCH ( HR_Data[JobLevel],
+            1, 0.50,
+            2, 0.75,
+            3, 1.00,
+            4, 1.50,
+            5, 2.00,
+            1.00 )
+)
+
+------------------------------------------------------------------------------
+ SEGMENT / RANKING HELPERS  (great for "highest-risk group" cards)
+------------------------------------------------------------------------------
+
+Attrition Rate (label) =
+VAR r = [Attrition Rate]
+RETURN FORMAT ( r, "0.0%" )
+
+Highest Risk Department =
+TOPN ( 1,
+    SUMMARIZE ( HR_Data, HR_Data[Department], "Rate", [Attrition Rate] ),
+    [Attrition Rate], DESC )
+-- Use inside a measure with SELECTEDVALUE if you want it on a card, or just
+-- read it from a sorted bar chart.
+
+Leavers - Overtime Yes =
+CALCULATE ( [Total Leavers], HR_Data[OverTime] = "Yes" )
+
+Attrition Rate - Overtime =
+CALCULATE ( [Attrition Rate], HR_Data[OverTime] = "Yes" )
+
+==============================================================================
+ NOTES
+ - Set the data category / format types after creating each measure.
+ - "Attrition Rate", "Retention Rate" -> Percentage.
+ - "Cost of Attrition", "Avg Cost per Leaver", "Avg Monthly Income" -> Currency.
+ - If you imported HR_Attrition_clean.csv the AttritionFlag, AnnualIncome,
+   AgeGroup, TenureBand, IncomeBand and AttritionCost columns already exist.
+==============================================================================

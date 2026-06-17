@@ -1,0 +1,23 @@
+# Power BI temp / cache
+*.pbix.tmp
+*~$*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS / editor junk
+Thumbs.db
+.DS_Store
+desktop.ini
+.vscode/
+
+# Generated artifacts (re-created by the analysis scripts)
+FINDINGS.txt
+data/HR_Attrition_clean.xlsx
+
+# Local-only Word copy of the README (not part of the published repo)
+README.docx
+make_readme_docx.js
