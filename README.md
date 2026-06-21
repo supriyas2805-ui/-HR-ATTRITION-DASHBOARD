@@ -8,6 +8,14 @@ A data-driven analysis of employee turnover and its business impact, built with 
 
 ---
 
+## 🛠️ Skills Demonstrated
+
+`Power BI` · `DAX` · `SQL` · `Python` · `pandas` · `scikit-learn` · `matplotlib` · `Data Cleaning` · `Data Visualization` · `Predictive Modeling` · `Business Analysis`
+
+**Business questions answered:** Who is leaving? · Why are they leaving? · What does it cost? · Who is *likely* to leave next?
+
+---
+
 ## Key Results
 
 | Metric | Value |
@@ -25,7 +33,15 @@ A data-driven analysis of employee turnover and its business impact, built with 
 
 ---
 
-## Dashboard Visuals
+## 📊 The Power BI Dashboard
+
+![Power BI dashboard](<charts/powerbi-dashboard.png>)
+
+*Interactive single-page dashboard — KPI cards, attrition drivers, and slicers for live filtering. Open `dashboard/HR_Attrition_Dashboard.pbix` in Power BI Desktop to explore it.*
+
+---
+
+## Supporting Analysis Charts
 
 **All key charts at a glance**
 
@@ -57,6 +73,21 @@ A data-driven analysis of employee turnover and its business impact, built with 
 
 ---
 
+## 🤖 Predictive Modeling — Who is likely to leave next?
+
+Beyond *describing* past attrition, I built a **logistic regression model** to **predict** which employees are at risk, so HR can intervene *before* they resign.
+
+- **ROC-AUC: 0.81** — strong discrimination between leavers and stayers
+- **63% recall on leavers** — the model catches most at-risk employees (tuned with class weighting to handle the 84/16 imbalance)
+- The model's strongest signals **confirm the dashboard findings**: overtime, frequent travel, and high-turnover roles (Sales Rep, Lab Technician) raise risk; senior/non-travel roles lower it.
+
+![Model drivers](charts/model_drivers.png)
+![ROC curve](charts/model_roc.png)
+
+> Code: [`analysis/attrition_model.py`](analysis/attrition_model.py)
+
+---
+
 ## Recommendations
 1. **Manage overtime aggressively** in Sales and R&D — it is the strongest driver of attrition.
 2. **Strengthen first-two-year onboarding** with structured 30/60/90-day check-ins and mentoring.
@@ -72,11 +103,15 @@ A data-driven analysis of employee turnover and its business impact, built with 
 .
 ├── dashboard/   HR_Attrition_Dashboard.pbix   – interactive Power BI dashboard
 ├── analysis/    analyze_hr_attrition.py        – data cleaning + analysis (Python/pandas)
-│               make_charts.py                 – chart generation (matplotlib)
+│               attrition_model.py             – predictive model (scikit-learn)
+│               attrition_analysis.sql         – the analysis written in SQL
+│               make_charts.py / make_overview.py – chart generation (matplotlib)
 │               DAX_Measures.txt               – all DAX measures used in the dashboard
 ├── data/        HR_Attrition_raw.csv           – original IBM HR Analytics dataset
 │               HR_Attrition_clean.csv         – cleaned, analysis-ready dataset
 ├── charts/      *.png                          – chart images shown in this README
+├── requirements.txt                            – Python dependencies
+├── LICENSE                                      – MIT License
 └── README.md
 ```
 
@@ -85,14 +120,22 @@ A data-driven analysis of employee turnover and its business impact, built with 
 ## How to Reproduce
 
 ```bash
+# 0. Install dependencies
+pip install -r requirements.txt
+
 # 1. Run the analysis (cleans data, computes metrics, exports clean CSV)
 python analysis/analyze_hr_attrition.py
 
 # 2. Generate the chart images
 python analysis/make_charts.py
+python analysis/make_overview.py
+
+# 3. Train the predictive model (prints metrics, saves model charts)
+python analysis/attrition_model.py
 ```
 
 Then open `dashboard/HR_Attrition_Dashboard.pbix` in **Power BI Desktop**.
+SQL version of the analysis: [`analysis/attrition_analysis.sql`](analysis/attrition_analysis.sql).
 
 ---
 
@@ -106,5 +149,5 @@ Then open `dashboard/HR_Attrition_Dashboard.pbix` in **Power BI Desktop**.
 
 ---
 
-**Tools:** Power BI · DAX · Python (pandas, matplotlib)
+**Tools:** Power BI · DAX · SQL · Python (pandas, scikit-learn, matplotlib)
 **Dataset:** IBM HR Analytics Employee Attrition (public, via Kaggle)
